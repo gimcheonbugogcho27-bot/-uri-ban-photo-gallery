@@ -108,14 +108,12 @@
     .banner .subtitle { margin: -6px 0 16px; color: var(--ink-soft); font-weight: 500; }
     .chips { display: flex; flex-wrap: wrap; gap: 14px 14px; padding-top: 8px; }
     .chip {
-      position: relative; cursor: pointer; border: 3px solid var(--ink); background: #fff; color: var(--ink);
-      border-radius: 18px; padding: 10px 16px 10px 14px; font-weight: 900; font-size: 16px; text-align: left;
+      position: relative; cursor: pointer; border: 3px solid var(--ink); background: #fff; color: #1c2238;
+      border-radius: 16px; padding: 12px 20px; font-weight: 900; font-size: 20px; line-height: 1.25; text-align: left;
       box-shadow: 4px 5px 0 var(--ink); transition: transform .15s ease, box-shadow .15s ease;
-      min-width: 150px;
+      min-width: 180px; max-width: 320px; word-break: keep-all; text-shadow: none;
     }
-    .chip:nth-child(odd) { transform: rotate(-1.2deg); }
-    .chip:nth-child(even) { transform: rotate(1deg); }
-    .chip:hover { transform: translateY(-3px) rotate(0deg); box-shadow: 6px 8px 0 var(--ink); }
+    .chip:hover { transform: translateY(-3px); box-shadow: 6px 8px 0 var(--ink); }
     .chip:active { transform: translate(2px, 3px); box-shadow: 1px 2px 0 var(--ink); }
     .chip small {
       display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
@@ -241,7 +239,7 @@
       border: 2px solid var(--ink); border-radius: 8px;
     }
     .art .meta { padding: 12px 14px 14px; }
-    .art .who-line { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; min-height: 26px; }
+    .art .who-line { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 19px; min-height: 30px; color: #1c2238; }
     .art .who-line .anon { color: var(--ink-soft); font-weight: 700; }
 
     .badge {
