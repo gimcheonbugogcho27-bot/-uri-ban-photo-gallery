@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리반 사진전시관</title>
+  <style>
+    :root {
+      --ink: #2b2d42; --paper: #fffdf7; --accent: #ff7a59; --sky: #6ec6ff;
+      --leaf: #6bcb77; --sun: #ffd166; --line: #e7e1d3; --muted: #7b7f93;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--ink); background: var(--paper); }
+    button, input, select { font: inherit; }
+    .hidden { display: none !important; }
+
+    /* 일러스트식 상단 배너 */
+    .banner {
+      position: relative; overflow: hidden; padding: 28px 20px 26px;
+      background: linear-gradient(180deg, #bfe8ff 0%, #e9f8ff 70%, #fff4d6 100%);
+      border-bottom: 4px solid var(--ink);
+    }
+    .banner::before, .banner::after { content: ""; position: absolute; border-radius: 50%; opacity: .9; }
+    .banner::before { width: 120px; height: 120px; background: var(--sun); right: 8%; top: -30px; box-shadow: 0 0 0 14px #fff3b8; }
+    .banner::after { width: 260px; height: 80px; background: #fff; left: -40px; bottom: -40px; border-radius: 50px; }
+    .banner h1 { position: relative; z-index: 1; margin: 0 0 12px; font-size: 26px; letter-spacing: -0.5px; }
+    .chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      border: 3px solid var(--ink); background: #fff; border-radius: 999px; padding: 8px 16px; cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink); font-weight: 700; color: var(--ink);
+    }
+    .chip small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+    .chip.results { background: var(--leaf); }
+    .chip.viewing { background: var(--sun); }
+    .chip.drawing { background: var(--sky); }
+    .chip:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .empty { position: relative; z-index: 1; color: #555; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 18px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .who { color: var(--muted); font-size: 14px; }
+    .btn {
+      border: 2px solid var(--ink); background: #fff; border-radius: 10px; padding: 8px 14px; cursor: pointer; font-weight: 700;
+    }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.ghost { background: transparent; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .card { border: 2px solid var(--ink); border-radius: 16px; background: #fff; padding: 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 19px; }
+    .timer { font-size: 22px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    input[type=text], input[type=password], input[type=number] {
+      border: 2px solid var(--ink); border-radius: 10px; padding: 9px 11px; width: 100%;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); font-size: 14px; }
+
+    /* 로그인 */
+    .login { max-width: 360px; margin: 60px auto; }
+    .login .btn { width: 100%; margin-top: 8px; }
+    .err { color: #d62828; font-size: 14px; min-height: 18px; margin-top: 6px; }
+
+    /* 그림 도구 */
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .tool { border: 2px solid var(--ink); border-radius: 10px; background: #fff; padding: 6px 10px; cursor: pointer; font-weight: 700; }
+    .tool.on { background: var(--ink); color: #fff; }
+    .tools input[type=color] { width: 42px; height: 36px; border: 2px solid var(--ink); border-radius: 8px; padding: 0; background: none; }
+    .tools input[type=range] { width: 140px; }
+    .canvas-wrap { border: 2px solid var(--ink); border-radius: 12px; background: #fff; overflow: hidden; touch-action: none; }
+    #paint { width: 100%; height: auto; display: block; cursor: crosshair; background: #fff; }
+
+    /* 전시 목록·작품 */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .art { border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: #fff; }
+    .art img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fafafa; display: block; }
+    .art .meta { padding: 10px; }
+    .badge { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 13px; background: var(--sun); }
+    .badge.r1 { background: #ffd23f; } .badge.r2 { background: #d9d9d9; } .badge.r3 { background: #f2a768; }
+    .stars { color: #f5b301; font-size: 20px; letter-spacing: 2px; }
+    .stars button { background: none; border: 0; font-size: 26px; cursor: pointer; color: #ccc; padding: 0 2px; }
+    .stars button.on { color: #f5b301; }
+    .stars button:disabled { cursor: default; }
+    .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px dashed var(--line); padding: 8px 0; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <section id="login-view" class="login hidden">
+    <div class="card">
+      <h2>🎨 우리반 사진전시관</h2>
+      <div class="row" style="flex-direction:column; align-items:stretch">
+        <input id="login-id" type="text" placeholder="아이디" autocomplete="username" />
+        <input id="login-pw" type="password" placeholder="비밀번호" autocomplete="current-password" />
+        <button id="login-btn" class="btn primary">로그인</button>
+        <div id="login-err" class="err"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+    <header class="banner">
+      <h1>🖼️ 우리반 사진전시관</h1>
+      <div id="chips" class="chips"></div>
+    </header>
+
+    <main>
+      <div class="topbar">
+        <div class="who" id="who"></div>
+        <button id="logout" class="btn ghost">로그아웃</button>
+      </div>
+
+      <section id="admin" class="card hidden">
+        <h2>최고관리자 · 전시관 관리</h2>
+        <div class="row">
+          <input id="new-title" type="text" placeholder="전시관 이름" style="flex:2; min-width:160px" maxlength="60" />
+          <input id="new-minutes" type="number" min="1" max="240" value="10" style="width:110px" />
+          <span class="muted">분 동안 그리기</span>
+          <button id="create-btn" class="btn primary">전시관 만들기</button>
+        </div>
+        <div id="admin-list"></div>
+      </section>
+
+      <section id="stage" class="card hidden"></section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

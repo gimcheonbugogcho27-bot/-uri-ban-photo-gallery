@@ -1,0 +1,20 @@
+{
+  "name": "uri-ban-photo-gallery",
+  "version": "1.0.0",
+  "description": "우리반 온라인 사진전시관 (그림 도구 · 사진 업로드 · 별점 투표)",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.0"
+  }
+}
