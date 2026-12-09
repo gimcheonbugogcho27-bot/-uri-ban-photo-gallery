@@ -82,7 +82,8 @@ async function login() {
 function start() {
   $('#login-view').classList.add('hidden');
   $('#app').classList.remove('hidden');
-  $('#who').textContent = `${state.user.display_name} (${state.user.role === 'admin' ? '최고관리자' : '학생'})`;
+  $('#who').textContent = `${state.user.display_name} · ${state.user.role === 'admin' ? '최고관리자' : '학생'}`;
+  $('#avatar').textContent = (state.user.display_name || '?').slice(0, 1);
   $('#admin').classList.toggle('hidden', state.user.role !== 'admin');
   refresh();
   clearInterval(state.poll); clearInterval(state.tick);
@@ -127,12 +128,15 @@ function renderAdminList() {
   if (!state.exhibitions.length) { box.innerHTML = ''; return; }
   box.innerHTML = state.exhibitions.map((ex) => `
     <div class="admin-row">
-      <div><b>${esc(ex.title)}</b> <span class="muted">· ${PHASE_LABEL[ex.phase]}${ex.phase === 'drawing' ? ' · 남은 ' + fmt(new Date(ex.draw_end_at) - Date.now()) : ''}</span></div>
+      <div>
+        <div class="title">${esc(ex.title)}</div>
+        <div class="sub">${PHASE_LABEL[ex.phase]}${ex.phase === 'drawing' ? ' · 남은 시간 ' + fmt(new Date(ex.draw_end_at) - Date.now()) : ''}</div>
+      </div>
       <div class="row">
-        <button class="btn" data-act="extend" data-id="${ex.id}" data-min="5">+5분</button>
-        <button class="btn" data-act="extend" data-id="${ex.id}" data-min="10">+10분</button>
-        <button class="btn" data-act="end" data-id="${ex.id}">지금 끝내기</button>
-        <button class="btn" data-act="delete" data-id="${ex.id}">삭제</button>
+        <button class="btn small soft" data-act="extend" data-id="${ex.id}" data-min="5">+5분</button>
+        <button class="btn small soft" data-act="extend" data-id="${ex.id}" data-min="10">+10분</button>
+        <button class="btn small" data-act="end" data-id="${ex.id}">지금 끝내기</button>
+        <button class="btn small danger" data-act="delete" data-id="${ex.id}">삭제</button>
       </div>
     </div>`).join('');
   box.querySelectorAll('button[data-act]').forEach((b) => b.onclick = () => adminAct(b));
@@ -198,11 +202,16 @@ async function openExhibition(id) {
 
 function headerHTML(ex, timerLabel) {
   return `
-    <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">${esc(ex.title)}</h2>
-      <div><span class="muted">${timerLabel}</span> <span class="timer" id="timer"></span></div>
-    </div>
-    <div class="muted" style="margin:6px 0 12px">${PHASE_LABEL[ex.phase]}</div>`;
+    <div class="stage-head">
+      <div>
+        <h2>${esc(ex.title)}</h2>
+        <span class="phase ${ex.phase}">${PHASE_LABEL[ex.phase]}</span>
+      </div>
+      <div class="timer-box">
+        <span class="timer-label">${timerLabel}</span>
+        <span class="timer" id="timer"></span>
+      </div>
+    </div>`;
 }
 
 /* 그림 시간: 그림 도구 또는 사진 올리기 */
@@ -247,10 +256,12 @@ function showPhotoTab(ex) {
 
 function showDrawTab(ex) {
   $('#draw-area').innerHTML = `
-    <div class="tools" id="tools"></div>
-    <div class="canvas-wrap"><canvas id="paint" width="${CANVAS_W}" height="${CANVAS_H}"></canvas></div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn primary" id="draw-submit">그림 제출하기</button>
+    <div class="studio">
+      <div class="tools" id="tools"></div>
+      <div class="canvas-wrap"><canvas id="paint" width="${CANVAS_W}" height="${CANVAS_H}"></canvas></div>
+    </div>
+    <div class="submit-row">
+      <button class="btn primary big" id="draw-submit">🚀 그림 제출하기</button>
       <span class="muted" id="draw-msg"></span>
     </div>`;
   state.painter = createPainter($('#paint'), $('#tools'));
@@ -279,25 +290,30 @@ function renderViewing(ex, items) {
   const stage = $('#stage');
   stage.innerHTML = `
     ${headerHTML(ex, '관람 남은 시간')}
-    <div class="muted" style="margin-bottom:10px">작품을 천천히 살펴보고 별점을 주세요. (내 작품은 제외)</div>
+    <p class="muted" style="margin:0 0 16px">작품을 천천히 살펴보고 별점을 주세요. 내 작품에는 별점을 줄 수 없어요.</p>
     <div class="grid">
       ${items.map((it) => `
-        <div class="art">
-          <img src="${esc(it.image_url)}" loading="lazy" />
+        <div class="art ${it.mine ? 'mine' : ''}">
+          <div class="frame"><img src="${esc(it.image_url)}" loading="lazy" /></div>
           <div class="meta">
-            ${it.mine ? '<span class="badge">내 작품</span>' : ''}
-            <div class="stars" data-art="${it.id}">
-              ${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" class="${it.my_stars >= n ? 'on' : ''}" ${it.mine ? 'disabled' : ''}>★</button>`).join('')}
+            <div class="who-line">${it.mine ? '<span class="badge mine">🎨 내 작품</span>' : '<span class="anon">작품 감상 중</span>'}</div>
+            <div class="stars">
+              <span class="star-pick" data-art="${it.id}">
+                ${[1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" class="${it.my_stars >= n ? 'on' : ''}" ${it.mine ? 'disabled' : ''} title="${n}점">★</button>`).join('')}
+              </span>
+              <span class="muted">${it.my_stars ? it.my_stars + '점 줬어요' : (it.mine ? '' : '별점을 골라 주세요')}</span>
             </div>
           </div>
-        </div>`).join('') || '<div class="muted">제출된 작품이 없어요.</div>'}
+        </div>`).join('') || '<div class="empty-state">제출된 작품이 없어요.</div>'}
     </div>`;
-  stage.querySelectorAll('.stars button[data-n]').forEach((b) => {
+  stage.querySelectorAll('.star-pick button[data-n]').forEach((b) => {
     b.onclick = async () => {
       const artId = b.parentElement.dataset.art;
       try {
         await api(`/api/artworks/${artId}/rate`, { method: 'POST', body: { stars: Number(b.dataset.n) } });
         b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', Number(x.dataset.n) <= Number(b.dataset.n)));
+        const label = b.parentElement.parentElement.querySelector('.muted');
+        if (label) label.textContent = `${b.dataset.n}점 줬어요`;
       } catch (e) { toast(e.message); }
     };
   });
@@ -307,17 +323,23 @@ function renderViewing(ex, items) {
 function renderResults(ex, items) {
   const medal = (r) => (r === 1 ? 'r1' : r === 2 ? 'r2' : r === 3 ? 'r3' : '');
   $('#stage').innerHTML = `
-    ${headerHTML(ex, '투표 종료')}
+    ${headerHTML(ex, '투표 결과')}
     <div class="grid">
       ${items.map((it) => `
         <div class="art">
-          <img src="${esc(it.image_url)}" loading="lazy" />
+          <div class="frame"><img src="${esc(it.image_url)}" loading="lazy" /></div>
           <div class="meta">
-            <span class="badge ${medal(it.rank)}">${it.rank}등</span>
-            <b style="margin-left:6px">${esc(it.artist)}</b>
-            <div class="stars">${starsHTML(it.avg)} <span class="muted">${it.avg.toFixed(1)}점 · ${it.count}명</span></div>
+            <div class="who-line">
+              <span class="badge ${medal(it.rank)}">${it.rank}등</span>
+              <span>${esc(it.artist)}</span>
+            </div>
+            <div class="stars">
+              <span class="star-show">${starsHTML(it.avg)}</span>
+              <span class="score">${it.avg.toFixed(1)}점</span>
+              <span class="muted">· ${it.count}명 평가</span>
+            </div>
           </div>
-        </div>`).join('') || '<div class="muted">제출된 작품이 없어요.</div>'}
+        </div>`).join('') || '<div class="empty-state">제출된 작품이 없어요.</div>'}
     </div>`;
 }
 
@@ -355,11 +377,11 @@ async function resizeImage(file, maxSide, quality) {
 /* ---------- 그림 도구 ---------- */
 
 const BRUSHES = {
-  pencil: { label: '연필', min: 1, max: 10, alpha: 0.9, comp: 'source-over', pressure: true },
-  pen:    { label: '펜', min: 1, max: 24, alpha: 1, comp: 'source-over', pressure: false },
-  brush:  { label: '붓', min: 4, max: 60, alpha: 0.95, comp: 'source-over', pressure: true },
-  marker: { label: '마커', min: 10, max: 40, alpha: 0.45, comp: 'multiply', pressure: false },
-  eraser: { label: '지우개', min: 6, max: 90, alpha: 1, comp: 'destination-out', pressure: false },
+  pencil: { label: '✏️ 연필', min: 1, max: 10, alpha: 0.9, comp: 'source-over', pressure: true },
+  pen:    { label: '🖊️ 펜', min: 1, max: 24, alpha: 1, comp: 'source-over', pressure: false },
+  brush:  { label: '🖌️ 붓', min: 4, max: 60, alpha: 0.95, comp: 'source-over', pressure: true },
+  marker: { label: '🖍️ 마커', min: 10, max: 40, alpha: 0.45, comp: 'multiply', pressure: false },
+  eraser: { label: '🧽 지우개', min: 6, max: 90, alpha: 1, comp: 'destination-out', pressure: false },
 };
 
 function createPainter(canvas, toolsBox) {
@@ -429,10 +451,12 @@ function createPainter(canvas, toolsBox) {
   // 도구 버튼
   toolsBox.innerHTML = `
     ${Object.entries(BRUSHES).map(([k, v]) => `<button class="tool ${k === tool ? 'on' : ''}" data-tool="${k}">${v.label}</button>`).join('')}
-    <input type="color" id="pc" value="${color}" title="색" />
-    <label class="muted">굵기 <input type="range" id="ps" min="1" max="60" value="${size}" /></label>
-    <button class="tool" id="undo">↶ 되돌리기</button>
-    <button class="tool" id="clear">전체 지우기</button>`;
+    <span class="sep"></span>
+    <label>색 <input type="color" id="pc" value="${color}" title="색" /></label>
+    <label>굵기 <input type="range" id="ps" min="1" max="60" value="${size}" /></label>
+    <span class="sep"></span>
+    <button class="tool act" id="undo">↶ 되돌리기</button>
+    <button class="tool act" id="clear">🗑️ 전체 지우기</button>`;
   toolsBox.querySelectorAll('[data-tool]').forEach((b) => b.onclick = () => {
     tool = b.dataset.tool;
     toolsBox.querySelectorAll('[data-tool]').forEach((x) => x.classList.toggle('on', x === b));
