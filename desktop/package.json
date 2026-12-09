@@ -27,7 +27,7 @@
         "portable"
       ],
       "icon": "build/icon.png",
-      "artifactName": "우리반사진전시관-${version}.${ext}"
+      "artifactName": "uri-ban-photo-gallery-${version}.${ext}"
     }
   }
 }
