@@ -1,0 +1,90 @@
+name: 앱 빌드 (exe · apk)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "mobile/**"
+      - ".github/workflows/build-apps.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 의존성 설치
+        working-directory: desktop
+        run: npm install
+
+      - name: exe 빌드
+        working-directory: desktop
+        run: npx electron-builder --win portable --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: desktop/dist/*.exe
+
+  android:
+    name: Android apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Capacitor 프로젝트 생성
+        working-directory: mobile
+        run: |
+          npm install
+          npx cap add android
+          npx @capacitor/assets generate --android
+          npx cap sync android
+
+      - name: apk 빌드
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+
+  release:
+    name: 최신 빌드 배포 (Release)
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: GitHub Release 갱신
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la release
+          gh release view latest-build >/dev/null 2>&1 || gh release create latest-build --title "최신 앱 빌드" --notes "main 브랜치의 최신 빌드입니다. exe와 apk를 내려받아 설치하세요."
+          gh release upload latest-build release/* --clobber

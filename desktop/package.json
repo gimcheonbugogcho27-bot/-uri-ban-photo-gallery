@@ -1,0 +1,33 @@
+{
+  "name": "uri-ban-photo-gallery-desktop",
+  "version": "1.0.0",
+  "description": "우리반 사진전시관 Windows 실행 파일 (웹 주소를 감싸는 방식)",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "kr.uriban.photogallery.desktop",
+    "productName": "우리반 사진전시관",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "우리반사진전시관-${version}.${ext}"
+    }
+  }
+}

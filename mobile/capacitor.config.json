@@ -1,0 +1,13 @@
+{
+  "appId": "kr.uriban.photogallery",
+  "appName": "우리반 사진전시관",
+  "webDir": "www",
+  "server": {
+    "url": "https://uri-ban-photo-gallery.onrender.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "uri-ban-photo-gallery-mobile",
+  "version": "1.0.0",
+  "description": "우리반 사진전시관 Android 앱 (웹 주소를 감싸는 방식, Capacitor)",
+  "private": true,
+  "scripts": {
+    "android:setup": "cap add android && npx @capacitor/assets generate --android && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2"
+  }
+}
