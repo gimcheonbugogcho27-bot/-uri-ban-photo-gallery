@@ -112,7 +112,7 @@ async function refresh() {
 function renderChips() {
   const box = $('#chips');
   if (!state.exhibitions.length) {
-    box.innerHTML = '<div class="empty">아직 전시관이 없어요.</div>';
+    box.innerHTML = '<div class="empty"><div class="big-emoji">🖼️</div>아직 전시관이 없어요. 선생님이 곧 만들어 줄 거예요!</div>';
     return;
   }
   box.innerHTML = state.exhibitions.map((ex) => `
@@ -200,12 +200,12 @@ async function openExhibition(id) {
   stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function headerHTML(ex, timerLabel) {
+function headerHTML(ex, timerLabel, count) {
   return `
     <div class="stage-head">
       <div>
         <h2>${esc(ex.title)}</h2>
-        <span class="phase ${ex.phase}">${PHASE_LABEL[ex.phase]}</span>
+        <span class="phase ${ex.phase}">${PHASE_LABEL[ex.phase]}</span>${count === undefined ? '' : `<span class="pill">🖼️ 작품 ${count}점</span>`}
       </div>
       <div class="timer-box">
         <span class="timer-label">${timerLabel}</span>
@@ -289,7 +289,7 @@ async function submitBlob(exId, blob, kind, name) {
 function renderViewing(ex, items) {
   const stage = $('#stage');
   stage.innerHTML = `
-    ${headerHTML(ex, '관람 남은 시간')}
+    ${headerHTML(ex, '관람 남은 시간', items.length)}
     <p class="muted" style="margin:0 0 16px">작품을 천천히 살펴보고 별점을 주세요. 내 작품에는 별점을 줄 수 없어요.</p>
     <div class="grid">
       ${items.map((it) => `
@@ -304,7 +304,7 @@ function renderViewing(ex, items) {
               <span class="muted">${it.my_stars ? it.my_stars + '점 줬어요' : (it.mine ? '' : '별점을 골라 주세요')}</span>
             </div>
           </div>
-        </div>`).join('') || '<div class="empty-state">제출된 작품이 없어요.</div>'}
+        </div>`).join('') || '<div class="empty-state"><div class="big-emoji">🎨</div>아직 제출된 작품이 없어요</div>'}
     </div>`;
   stage.querySelectorAll('.star-pick button[data-n]').forEach((b) => {
     b.onclick = async () => {
@@ -323,7 +323,7 @@ function renderViewing(ex, items) {
 function renderResults(ex, items) {
   const medal = (r) => (r === 1 ? 'r1' : r === 2 ? 'r2' : r === 3 ? 'r3' : '');
   $('#stage').innerHTML = `
-    ${headerHTML(ex, '투표 결과')}
+    ${headerHTML(ex, '투표 결과', items.length)}
     <div class="grid">
       ${items.map((it) => `
         <div class="art">
@@ -339,7 +339,7 @@ function renderResults(ex, items) {
               <span class="muted">· ${it.count}명 평가</span>
             </div>
           </div>
-        </div>`).join('') || '<div class="empty-state">제출된 작품이 없어요.</div>'}
+        </div>`).join('') || '<div class="empty-state"><div class="big-emoji">🎨</div>아직 제출된 작품이 없어요</div>'}
     </div>`;
 }
 
