@@ -272,6 +272,22 @@
     }
     .empty-state { padding: 40px 10px; text-align: center; color: var(--ink-soft); font-weight: 700; font-size: 16px; }
 
+    /* ---------- 알림·확인 창 (화면 안) ---------- */
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 50;
+      background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 14px; font-weight: 700;
+      box-shadow: 0 10px 24px -10px rgba(38,48,74,.6); max-width: 90vw; text-align: center;
+    }
+    .modal-wrap {
+      position: fixed; inset: 0; z-index: 60; background: rgba(38,48,74,.35);
+      display: grid; place-items: center; padding: 20px;
+    }
+    .modal {
+      background: #fff; border: 2px solid var(--ink); border-radius: 18px; padding: 22px; max-width: 420px; width: 100%;
+      box-shadow: 8px 10px 0 var(--ink); color: #1c2238;
+    }
+    .modal p { margin: 0 0 18px; font-size: 17px; font-weight: 700; line-height: 1.5; }
+
     /* ---------- 반응형 ---------- */
     @media (max-width: 720px) {
       .banner h1 { font-size: 32px; }

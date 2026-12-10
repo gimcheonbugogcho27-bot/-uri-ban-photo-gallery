@@ -20,6 +20,13 @@ function createWindow() {
     },
   });
 
+  // 페이지가 다 열린 뒤 창과 웹 화면에 입력 포커스를 확실히 줍니다.
+  win.webContents.on('did-finish-load', () => {
+    win.focus();
+    win.webContents.focus();
+  });
+  win.on('focus', () => win.webContents.focus());
+
   win.loadURL(APP_URL);
 
   // 바깥 주소 링크는 기본 브라우저에서 열고, 앱 창 안에서는 열지 않습니다.

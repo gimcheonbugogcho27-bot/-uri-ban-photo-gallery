@@ -43,8 +43,32 @@ function starsHTML(avg) {
   return '★'.repeat(full) + '☆'.repeat(5 - full);
 }
 
+// 기본 alert/confirm 창 대신 화면 안의 메시지 창을 씁니다. (exe에서 기본 창이 입력을 막는 문제 방지)
 function toast(msg) {
-  alert(msg);
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function ask(msg) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-wrap';
+    wrap.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true">
+        <p>${esc(msg)}</p>
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn ghost" data-v="0">취소</button>
+          <button class="btn primary" data-v="1">확인</button>
+        </div>
+      </div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelectorAll('button').forEach((b) => {
+      b.onclick = () => { wrap.remove(); resolve(b.dataset.v === '1'); };
+    });
+  });
 }
 
 /* ---------- 로그인 ---------- */
@@ -147,11 +171,11 @@ async function adminAct(btn) {
   try {
     if (act === 'extend') await api(`/api/exhibitions/${id}/extend`, { method: 'POST', body: { minutes: Number(min) } });
     if (act === 'end') {
-      if (!confirm('그림 시간을 지금 끝낼까요? 바로 관람·별점 단계로 넘어갑니다.')) return;
+      if (!(await ask('그림 시간을 지금 끝낼까요? 바로 관람·별점 단계로 넘어갑니다.'))) return;
       await api(`/api/exhibitions/${id}/end`, { method: 'POST', body: {} });
     }
     if (act === 'delete') {
-      if (!confirm('이 전시관과 모든 작품, 별점을 삭제할까요? 되돌릴 수 없습니다.')) return;
+      if (!(await ask('이 전시관과 모든 작품, 별점을 삭제할까요? 되돌릴 수 없습니다.'))) return;
       await api(`/api/exhibitions/${id}`, { method: 'DELETE' });
       if (state.openId === id) closeStage();
     }
@@ -467,8 +491,8 @@ function createPainter(canvas, toolsBox) {
     const prev = undoStack.pop();
     if (prev) ctx.putImageData(prev, 0, 0);
   };
-  toolsBox.querySelector('#clear').onclick = () => {
-    if (!confirm('그림을 모두 지울까요?')) return;
+  toolsBox.querySelector('#clear').onclick = async () => {
+    if (!(await ask('그림을 모두 지울까요?'))) return;
     snapshot();
     ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore();
   };
