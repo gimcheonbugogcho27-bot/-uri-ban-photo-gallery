@@ -25,7 +25,9 @@
       --radius: 20px;
     }
     * { box-sizing: border-box; }
+    html { color-scheme: light; }
     html, body { height: 100%; }
+    input::placeholder { color: #8a8fa3; opacity: 1; }
     body {
       margin: 0;
       font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -171,7 +173,8 @@
     }
 
     input[type=text], input[type=password], input[type=number] {
-      border: 2px solid var(--ink); border-radius: 14px; padding: 11px 13px; width: 100%; background: #fff; outline: none;
+      border: 2px solid var(--ink); border-radius: 14px; padding: 11px 13px; width: 100%; background: #fff; color: #1c2238; outline: none;
+      -webkit-text-fill-color: #1c2238; caret-color: #1c2238;
       transition: box-shadow .15s;
     }
     input:focus { box-shadow: 0 0 0 4px rgba(143, 211, 255, .6); }
