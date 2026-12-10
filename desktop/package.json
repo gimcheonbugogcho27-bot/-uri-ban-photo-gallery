@@ -6,7 +6,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win portable --publish never"
+    "build:win": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^31.7.7",
@@ -24,10 +24,20 @@
     ],
     "win": {
       "target": [
-        "portable"
+        "nsis"
       ],
       "icon": "build/icon.png",
-      "artifactName": "uri-ban-photo-gallery-${version}.${ext}"
+      "artifactName": "uri-ban-photo-gallery-setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "우리반 사진전시관",
+      "uninstallDisplayName": "우리반 사진전시관",
+      "artifactName": "uri-ban-photo-gallery-setup-${version}.${ext}"
     }
   }
 }
